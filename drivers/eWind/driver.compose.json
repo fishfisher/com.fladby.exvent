@@ -331,8 +331,8 @@
             "no": "Modell"
           },
           "hint": {
-            "en": "Fills in the two figures below, for models with an electric after-heater. Adjust them if yours differs. The unit has no power meter, so Homey shows an estimate.",
-            "no": "Fyller inn de to tallene under, for modeller med elektrisk ettervarme. Juster dem hvis anlegget ditt avviker. Anlegget har ingen strømmåler, så Homey viser et anslag."
+            "en": "Fills in the power of the fans. The unit has no power meter, so Homey shows an estimate.",
+            "no": "Fyller inn effekten på viftene. Anlegget har ingen strømmåler, så Homey viser et anslag."
           },
           "values": [
             {
@@ -390,8 +390,8 @@
             "no": "Effekt på ettervarmer"
           },
           "hint": {
-            "en": "On the unit's rating plate or in its manual. 0 for a water coil or no after-heater.",
-            "no": "Står på merkeskiltet eller i manualen. 0 for vannbatteri eller ingen ettervarmer."
+            "en": "Only for an electric after-heater; 0 otherwise. It can draw less than the manual says, so use a measured figure if you have one.",
+            "no": "Bare for elektrisk ettervarmer, ellers 0. Den kan trekke mindre enn manualen sier, så bruk et målt tall hvis du har det."
           }
         },
         {

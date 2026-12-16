@@ -12,20 +12,18 @@ export interface PowerRatings {
 }
 
 /**
- * Ratings by the values of the power_model setting, for models with an
- * electric after-heater. The heater is from Enervent's technical leaflets, the
- * fans ("electric power input of the fan drive at maximum flow rate") from the
- * product information under EU regulation 1254/2014. Models whose documents
- * disagree or lack a figure are left out; their owners enter the figures.
- * A heater can draw less than its rating: the Pingvin XL measured drew about
- * 350 W, against 800 W in the leaflet.
+ * Power of both fans at full speed, by the values of the power_model setting,
+ * from Enervent's product information under EU regulation 1254/2014
+ * ("electric power input of the fan drive at maximum flow rate"). The heater
+ * is left to the owner: the leaflet says 800 W for a Pingvin XL, but the one
+ * measured drew about 350 W.
  */
-export const MODEL_RATINGS: Record<string, PowerRatings> = {
-  ltr3: { heater: 500, fans: 190 },
-  pandion: { heater: 800, fans: 258 },
-  pelican: { heater: 2000, fans: 275 },
-  pingvin: { heater: 400, fans: 176 },
-  pingvin_xl: { heater: 800, fans: 306 },
+export const MODEL_FAN_POWER: Record<string, number> = {
+  ltr3: 190,
+  pandion: 258,
+  pelican: 275,
+  pingvin: 176,
+  pingvin_xl: 306,
 };
 
 /** The min and max of the rating settings, as in driver.compose.json. */

@@ -12,7 +12,7 @@ import {
 } from './alarms';
 import { DriverCards, withTimeout } from './flowCards';
 import {
-  MODEL_RATINGS, PowerSample, energyBetween, estimatePower, powerRatings,
+  MODEL_FAN_POWER, PowerSample, energyBetween, estimatePower, powerRatings,
 } from './power';
 import {
   inRange, isValidHost, isValidPort, toNumber,
@@ -1042,17 +1042,14 @@ export abstract class ExventModbusDevice extends Homey.Device {
     }
 
     /**
-     * Fills in the ratings of a model just picked, except one entered in the
-     * same save, and starts or stops the estimate.
+     * Fills in the fan power of a model just picked, unless it was entered in
+     * the same save, and starts or stops the estimate.
      */
     private async applyPowerSettings(settings: Record<string, any>, changedKeys: string[]) {
       if (!this.isActive) return;
-      const model = changedKeys.includes('power_model') ? MODEL_RATINGS[settings.power_model] : undefined;
-      if (model) {
-        await this.setSettings({
-          ...(changedKeys.includes('heater_power') ? {} : { heater_power: model.heater }),
-          ...(changedKeys.includes('fan_power') ? {} : { fan_power: model.fans }),
-        });
+      const fans = MODEL_FAN_POWER[settings.power_model];
+      if (fans !== undefined && changedKeys.includes('power_model') && !changedKeys.includes('fan_power')) {
+        await this.setSettings({ fan_power: fans });
       }
       await this.syncPowerCapabilities();
       await this.pollDevice();

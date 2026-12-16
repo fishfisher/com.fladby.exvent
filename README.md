@@ -15,7 +15,7 @@ Homey app to control and monitor Exvent **eWind** and **eAir** ventilation syste
 
 ### Estimated power
 
-The units have no power meter. The app estimates the power from the fan speeds and whether the after-heater is on, and the ratings of the two. Pick the model under **Power use** in the device settings to fill in Enervent's figures (LTR-3, Pandion, Pelican, Pingvin and Pingvin XL), or enter them from the rating plate. They are a starting point: on a Pingvin XL measured against the house meter, the heater drew about 350 W rather than the 800 W in the leaflet, so adjust the figures if you can measure yours. The control electronics and the rotor motor, a few watts, are not included, nor are a cooling unit or heat pump. Set both figures to 0 to remove power and energy from the device again.
+The units have no power meter. The app estimates the power from the fan speeds and whether the after-heater is on, and the ratings of the two. Pick the model under **Power use** in the device settings to fill in Enervent's figure for the fans (LTR-3, Pandion, Pelican, Pingvin and Pingvin XL), and enter the power of an electric after-heater yourself. It can draw less than the manual says: a Pingvin XL measured against the house meter drew about 350 W, where the leaflet says 800 W. The estimate has been checked on that one unit only. The control electronics and the rotor motor, a few watts, are not included, nor are a cooling unit or heat pump. Set both figures to 0 to remove power and energy from the device again.
 
 ### EDA units
 

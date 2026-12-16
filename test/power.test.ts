@@ -4,7 +4,7 @@ import {
   cleanupDevices, delay, edaUnit, mdUnit, readJson, startDevice,
 } from './device-harness';
 import {
-  FAN_POWER_RANGE, HEATER_POWER_RANGE, MODEL_RATINGS, energyBetween, estimatePower, powerRatings,
+  FAN_POWER_RANGE, HEATER_POWER_RANGE, MODEL_FAN_POWER, energyBetween, estimatePower, powerRatings,
 } from '../lib/power';
 
 afterEach(cleanupDevices);
@@ -54,7 +54,7 @@ test('a stopped unit uses nothing, whatever its fan registers hold', async () =>
   assert.equal(device.getCapabilityValue('measure_power'), 0);
 });
 
-test('picking a model fills in its ratings and starts the estimate; zeros stop it', async () => {
+test('picking a model fills in the fans only and starts the estimate; zeros stop it', async () => {
   const device = await startDevice('eWind', mdUnit());
   const save = async (changed: Record<string, unknown>) => {
     const newSettings = { ...device.settings, ...changed };
@@ -63,23 +63,26 @@ test('picking a model fills in its ratings and starts the estimate; zeros stop i
     await delay(700);
   };
   await save({ power_model: 'pingvin_xl' });
-  assert.equal(device.settings.heater_power, 800);
+  assert.equal(device.settings.heater_power, 0);
   assert.equal(device.settings.fan_power, 306);
   assert.ok(device.getCapabilityValue('measure_power') as number > 0);
-  await save({ power_model: 'pandion', heater_power: 1000 });
-  assert.equal(device.settings.heater_power, 1000);
+  await save({ heater_power: 350 });
+  await save({ power_model: 'pandion' });
+  assert.equal(device.settings.heater_power, 350);
   assert.equal(device.settings.fan_power, 258);
+  await save({ power_model: 'pingvin', fan_power: 160 });
+  assert.equal(device.settings.fan_power, 160);
   await save({ heater_power: 0, fan_power: 0 });
   assert.equal(device.hasCapability('measure_power'), false);
   assert.equal(device.hasCapability('meter_power'), false);
 });
 
-test('the model setting offers every model with ratings, within the ranges of the settings', () => {
+test('the model setting offers every model with a fan figure, within the ranges of the settings', () => {
   for (const driver of ['eWind', 'eAir']) {
     const settings = readJson(`drivers/${driver}/driver.compose.json`).settings.flatMap((group: any) => group.children);
     const setting = (id: string) => settings.find((item: any) => item.id === id);
     const models = setting('power_model').values.map((value: any) => value.id).filter((id: string) => id !== 'other');
-    assert.deepEqual(models.sort(), Object.keys(MODEL_RATINGS).sort(), driver);
+    assert.deepEqual(models.sort(), Object.keys(MODEL_FAN_POWER).sort(), driver);
     assert.deepEqual([setting('heater_power').min, setting('heater_power').max], HEATER_POWER_RANGE, driver);
     assert.deepEqual([setting('fan_power').min, setting('fan_power').max], FAN_POWER_RANGE, driver);
   }

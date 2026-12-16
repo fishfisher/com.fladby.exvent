@@ -392,7 +392,7 @@
     "no": "Legge til anlegg: Feiler tilkoblingssjekken, sjekker «Prøv igjen» på nytt, og «Legg til likevel» er en egen knapp som forteller hva som skjer. Et anlegg nummer to får navnet eWind 2 (eller eAir 2, EDA 2), så to enheter ikke lenger heter det samme. Kortere forklaring før du starter, og enkle meldinger når noe går galt."
   },
   "5.3.0": {
-    "en": "eWind and eAir: estimated power and energy for Homey Energy. Pick your model, or enter the power of the after-heater and fans, under Power use in the device settings. eWind also shows the fan speeds in percent.",
-    "no": "eWind og eAir: beregnet effekt og energi til Homey Energi. Velg modellen din, eller skriv inn effekten på ettervarmer og vifter, under Strømforbruk i enhetsinnstillingene. eWind viser også viftehastighetene i prosent."
+    "en": "eWind and eAir: estimated power and energy for Homey Energy. Pick your model for the fans and enter the power of the after-heater under Power use in the device settings. eWind also shows the fan speeds in percent.",
+    "no": "eWind og eAir: beregnet effekt og energi til Homey Energi. Velg modellen din for viftene, og skriv inn effekten på ettervarmeren, under Strømforbruk i enhetsinnstillingene. eWind viser også viftehastighetene i prosent."
   }
 }
