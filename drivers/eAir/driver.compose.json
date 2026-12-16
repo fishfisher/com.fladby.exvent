@@ -168,6 +168,19 @@
         "en": "Extract fan",
         "no": "Avtrekksvifte"
       }
+    },
+    "measure_power": {
+      "approximated": true,
+      "title": {
+        "en": "Power (estimated)",
+        "no": "Effekt (beregnet)"
+      }
+    },
+    "meter_power": {
+      "title": {
+        "en": "Energy (estimated)",
+        "no": "Energi (beregnet)"
+      }
     }
   },
   "platforms": [
@@ -279,6 +292,107 @@
             "no": "d"
           },
           "step": 1
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "label": {
+        "en": "Power use",
+        "no": "Strømforbruk"
+      },
+      "children": [
+        {
+          "id": "power_model",
+          "type": "dropdown",
+          "value": "other",
+          "label": {
+            "en": "Model",
+            "no": "Modell"
+          },
+          "hint": {
+            "en": "Fills in the two figures below, for models with an electric after-heater. Adjust them if yours differs. The unit has no power meter, so Homey shows an estimate.",
+            "no": "Fyller inn de to tallene under, for modeller med elektrisk ettervarme. Juster dem hvis anlegget ditt avviker. Anlegget har ingen strømmåler, så Homey viser et anslag."
+          },
+          "values": [
+            {
+              "id": "other",
+              "label": {
+                "en": "Other",
+                "no": "Annen"
+              }
+            },
+            {
+              "id": "ltr3",
+              "label": {
+                "en": "LTR-3"
+              }
+            },
+            {
+              "id": "pandion",
+              "label": {
+                "en": "Pandion"
+              }
+            },
+            {
+              "id": "pelican",
+              "label": {
+                "en": "Pelican"
+              }
+            },
+            {
+              "id": "pingvin",
+              "label": {
+                "en": "Pingvin"
+              }
+            },
+            {
+              "id": "pingvin_xl",
+              "label": {
+                "en": "Pingvin XL"
+              }
+            }
+          ]
+        },
+        {
+          "id": "heater_power",
+          "type": "number",
+          "value": 0,
+          "min": 0,
+          "max": 10000,
+          "step": 1,
+          "units": {
+            "en": "W",
+            "no": "W"
+          },
+          "label": {
+            "en": "After-heater power",
+            "no": "Effekt på ettervarmer"
+          },
+          "hint": {
+            "en": "On the unit's rating plate or in its manual. 0 for a water coil or no after-heater.",
+            "no": "Står på merkeskiltet eller i manualen. 0 for vannbatteri eller ingen ettervarmer."
+          }
+        },
+        {
+          "id": "fan_power",
+          "type": "number",
+          "value": 0,
+          "min": 0,
+          "max": 3000,
+          "step": 1,
+          "units": {
+            "en": "W",
+            "no": "W"
+          },
+          "label": {
+            "en": "Power of both fans at full speed",
+            "no": "Effekt på begge viftene på fullt"
+          },
+          "hint": {
+            "en": "With 0 in both fields, power and energy are not shown.",
+            "no": "Med 0 i begge feltene vises ikke effekt og energi."
+          }
         }
       ]
     }

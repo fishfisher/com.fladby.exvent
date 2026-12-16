@@ -382,13 +382,13 @@ test('the filter countdown is empty while the service reminder is off, and its t
   assert.equal(device.getCapabilityValue('filter_days_remaining'), null);
 });
 
-test('the controller output, the season and the eAir fan speeds are shown', async () => {
+test('the controller output, the season and the fan speeds are shown', async () => {
   const unit = mdUnit({ 49: 130, 134: 180 });
   const eWind = await startDevice('eWind', unit);
   assert.equal(eWind.getCapabilityValue('heat_recovery_output'), 100);
   assert.equal(eWind.getCapabilityValue('after_heating_output'), 30);
   assert.equal(eWind.getCapabilityValue('season'), 'summer');
-  assert.equal(eWind.hasCapability('fan_output.supply'), false);
+  assert.equal(eWind.getCapabilityValue('fan_output.supply'), 45);
   const eAir = await startDevice('eAir', mdUnit());
   assert.equal(eAir.getCapabilityValue('fan_output.supply'), 45);
   assert.equal(eAir.getCapabilityValue('fan_output.extract'), 47);

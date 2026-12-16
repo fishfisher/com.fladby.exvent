@@ -8,7 +8,7 @@ import { blockSpans } from './device-harness';
 
 test('eWind holding registers batch into 6 requests', () => {
   assert.deepEqual(blockSpans(toBlocks(EWIND_HOLDING_REGISTERS, 'holding')), [
-    [6, 25], // 6..30
+    [3, 28], // 3..30
     [44, 23], // 44..66
     [134, 4], // 134..137
     [385, 2],
@@ -17,7 +17,7 @@ test('eWind holding registers batch into 6 requests', () => {
   ]);
 });
 
-test('eAir reads the fan speeds with the temperatures and has no boost duration', () => {
+test('eAir has no boost duration', () => {
   const spans = blockSpans(toBlocks(EAIR_HOLDING_REGISTERS, 'holding'));
   assert.deepEqual(spans[0], [3, 28]); // 3..30
   assert.ok(!spans.some(([start]) => start === 66));
@@ -110,7 +110,7 @@ function failingClient(err: unknown) {
 test('a timeout gives up after one more request instead of reading every register', async () => {
   const { requests, client } = failingClient({ err: 'Timeout' });
   await assert.rejects(readModbus(client as any, EWIND_HOLDING_REGISTERS, 'holding'));
-  assert.deepEqual(requests, ['6+25', '6+1']);
+  assert.deepEqual(requests, ['3+28', '3+1']);
 });
 
 test('a refused span falls back to reading each register', async () => {

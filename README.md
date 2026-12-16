@@ -10,7 +10,12 @@ Homey app to control and monitor Exvent **eWind** and **eAir** ventilation syste
 - Flow cards: actions (set mode, start boost or fireplace mode for a number of minutes, temperature, eco mode, heating coil, reset filter change reminder), conditions (mode, fan speed level, heating coil, heat exchanger, A and B alarm, the unit boosting on its own) and triggers (mode changed, heating coil changed, heat exchanger changed, A and B alarm, days until filter change below a limit). The changed triggers offer "any" and give the new value as a token
 - Device settings written to the unit and kept in step with its panel: fireplace mode duration, boost duration (eWind) and days between filter changes
 - The mode history in Insights, and a warning on the device when the unit has not answered for three polls
-- eAir: the effective supply and extract fan speeds in percent
+- The effective supply and extract fan speeds in percent
+- Estimated power and energy for Homey Energy, once the model or its ratings are entered in the device settings (see below)
+
+### Estimated power
+
+The units have no power meter. The app estimates the power from the fan speeds and whether the after-heater is on, and the ratings of the two. Pick the model under **Power use** in the device settings to fill in Enervent's figures (LTR-3, Pandion, Pelican, Pingvin and Pingvin XL), or enter them from the rating plate. They are a starting point: on a Pingvin XL measured against the house meter, the heater drew about 350 W rather than the 800 W in the leaflet, so adjust the figures if you can measure yours. The control electronics and the rotor motor, a few watts, are not included, nor are a cooling unit or heat pump. Set both figures to 0 to remove power and energy from the device again.
 
 ### EDA units
 

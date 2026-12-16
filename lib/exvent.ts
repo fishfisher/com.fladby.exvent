@@ -6,6 +6,10 @@ import { RegisterMap } from './modbus';
 
 /** Holding registers read on both eWind and eAir. */
 export const EXVENT_HOLDING_REGISTERS: RegisterMap = {
+  // In the register list for eAir only; an eWind answers them too (checked on
+  // a Pingvin XL with MD software).
+  supply_fan_speed: [3, 1, 'UINT16', 'Effective supply fan speed in percent'],
+  extract_fan_speed: [4, 1, 'UINT16', 'Effective extract fan speed in percent'],
   air_outside: [6, 1, 'INT16', 'Fresh air'],
   air_supply_HRC: [7, 1, 'INT16', 'Supply air after HRC'],
   air_supply: [8, 1, 'INT16', 'Supply air'],
@@ -42,12 +46,8 @@ export const EWIND_HOLDING_REGISTERS: RegisterMap = {
   boost_duration: [66, 1, 'UINT16', 'Manual boost duration in minutes'],
 };
 
-/** eAir: the effective fan speeds are documented there, not on eWind. */
-export const EAIR_HOLDING_REGISTERS: RegisterMap = {
-  ...EXVENT_HOLDING_REGISTERS,
-  supply_fan_speed: [3, 1, 'UINT16', 'Effective supply fan speed in percent'],
-  extract_fan_speed: [4, 1, 'UINT16', 'Effective extract fan speed in percent'],
-};
+/** eAir: no boost duration register. */
+export const EAIR_HOLDING_REGISTERS: RegisterMap = { ...EXVENT_HOLDING_REGISTERS };
 
 export const EXVENT_COILS: RegisterMap = {
   heat_exchanger_state: [30, 1, 'BIT', 'State of Heat exchanger On/Off'],

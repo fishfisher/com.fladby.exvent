@@ -12,11 +12,6 @@ class MyeAirDevice extends ExventModbusDevice {
   protected readonly longAwayCoil = 2;
 
   registers = { ...EAIR_HOLDING_REGISTERS };
-
-  /** eAir has the effective fan speeds in percent, but no boost duration register. */
-  protected modelCapabilityIds(): string[] {
-    return super.modelCapabilityIds().concat(['fan_output.supply', 'fan_output.extract']);
-  }
 }
 
 module.exports = MyeAirDevice;

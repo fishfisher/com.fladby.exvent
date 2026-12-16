@@ -12,6 +12,9 @@ import {
 } from './alarms';
 import { DriverCards, withTimeout } from './flowCards';
 import {
+  MODEL_RATINGS, PowerSample, energyBetween, estimatePower, powerRatings,
+} from './power';
+import {
   inRange, isValidHost, isValidPort, toNumber,
 } from './settings';
 
@@ -26,6 +29,8 @@ const WRITE_RETRIES = 2;
 const MODBUS_TIMEOUT = 5000;
 const MODBUS_UNIT_ID = 255;
 const CONFIRM_POLL_DELAY_MS = 3000;
+/** Homey refuses setSettings until onSettings has returned; this is how long after it the power settings are applied. */
+const POWER_SETTINGS_DELAY_MS = 500;
 /** Failed polls in a row before the device shows that the unit does not answer. */
 const NO_CONNECTION_WARNING_AFTER = 3;
 /** How long the settings dialog waits for the writes to the unit. */
@@ -36,6 +41,11 @@ const SETTINGS_WRITE_TIMEOUT_MS = 25 * 1000;
  * the new mode, and its own boost flags can linger for a cycle.
  */
 const MODE_WRITE_SETTLE_MS = 2 * POLL_INTERVAL;
+
+/** The settings behind the power estimate, on drivers that have it. */
+const POWER_SETTINGS = ['power_model', 'heater_power', 'fan_power'];
+/** The capabilities a device has only while its power is estimated. */
+const POWER_CAPABILITIES = ['measure_power', 'meter_power'];
 
 /** A device setting whose value lives on the unit. */
 export interface UnitSetting {
@@ -230,12 +240,15 @@ export abstract class ExventModbusDevice extends Homey.Device {
     /** The last text logged per topic by logOnce. */
     private readonly loggedOnce = new Map<string, string>();
     private modeLog: any = null;
+    /** The last power estimate, which the energy is counted from. */
+    private lastPower: PowerSample | null = null;
 
     // ---------------------------------------------------------------- lifecycle
 
     async onInit() {
       this.isActive = true;
       await this.syncCapabilities();
+      await this.syncPowerCapabilities();
       this.registerCapabilityListeners();
       this.connectSocket();
       this.modeLog = await this.openModeLog();
@@ -795,6 +808,8 @@ export abstract class ExventModbusDevice extends Homey.Device {
         'boost',
         'heat_recovery_output',
         'after_heating_output',
+        'fan_output.supply',
+        'fan_output.extract',
         'season',
         'button.reset_filter',
       ];
@@ -805,6 +820,15 @@ export abstract class ExventModbusDevice extends Homey.Device {
         if (!this.hasCapability(capability)) {
           await this.addCapability(capability).catch(this.error);
         }
+      }
+    }
+
+    /** Power and energy are shown only once the ratings are set, so nobody gets a figure for a unit it does not fit. */
+    private async syncPowerCapabilities() {
+      const wanted = this.powerRatings() !== undefined;
+      for (const capability of POWER_CAPABILITIES) {
+        if (wanted === this.hasCapability(capability)) continue;
+        await (wanted ? this.addCapability(capability) : this.removeCapability(capability)).catch(this.error);
       }
     }
 
@@ -1005,7 +1029,33 @@ export abstract class ExventModbusDevice extends Homey.Device {
         this.settingsSaving = false;
       }
       if (connectionChanged) this.pollDevice().catch(this.error);
+      if (POWER_SETTINGS.some((key) => changedKeys.includes(key))) {
+        this.homey.setTimeout(() => {
+          this.applyPowerSettings(newSettings, changedKeys).catch(this.error);
+        }, POWER_SETTINGS_DELAY_MS);
+      }
       return undefined;
+    }
+
+    private powerRatings() {
+      return powerRatings(this.getSetting('heater_power'), this.getSetting('fan_power'));
+    }
+
+    /**
+     * Fills in the ratings of a model just picked, except one entered in the
+     * same save, and starts or stops the estimate.
+     */
+    private async applyPowerSettings(settings: Record<string, any>, changedKeys: string[]) {
+      if (!this.isActive) return;
+      const model = changedKeys.includes('power_model') ? MODEL_RATINGS[settings.power_model] : undefined;
+      if (model) {
+        await this.setSettings({
+          ...(changedKeys.includes('heater_power') ? {} : { heater_power: model.heater }),
+          ...(changedKeys.includes('fan_power') ? {} : { fan_power: model.fans }),
+        });
+      }
+      await this.syncPowerCapabilities();
+      await this.pollDevice();
     }
 
     /** Throws a message naming the first changed setting that is not valid. */
@@ -1266,6 +1316,27 @@ export abstract class ExventModbusDevice extends Homey.Device {
       }
 
       await this.applyFilterCountdown(result, pollSeq);
+      await this.applyPower(result);
+    }
+
+    /** Estimates the unit's power and adds the energy since the last estimate. */
+    private async applyPower(result: Record<string, Measurement>) {
+      const ratings = this.powerRatings();
+      const heater = this.reading(result, 'heater_status');
+      const supply = this.reading(result, 'supply_fan_speed');
+      const extract = this.reading(result, 'extract_fan_speed');
+      if (!ratings || heater === undefined || supply === undefined || extract === undefined) {
+        this.lastPower = null;
+        return;
+      }
+      const statusMode = this.reading(result, 'status_mode');
+      const stopped = statusMode !== undefined && this.statusModeFromRegister(statusMode, result) === '4';
+      const watts = stopped ? 0 : estimatePower(ratings, heater === '1', Number(supply), Number(extract));
+      const sample = { watts, at: Date.now() };
+      const energy = this.lastPower ? energyBetween(this.lastPower, sample) : 0;
+      this.lastPower = sample;
+      await this.setIfChanged('measure_power', Math.round(watts));
+      await this.setIfChanged('meter_power', (toNumber(this.getCapabilityValue('meter_power')) ?? 0) + energy);
     }
 
     /** An on/off reading with a *_changed trigger fired on every change after the first reading. */

@@ -33,7 +33,8 @@ except HREG 66, which it does not read or write there. No eAir owner has reporte
 none has confirmed them against the panel either.
 
 The eAir list documents two registers the eWind list does not: HREG 3 and 4, the effective supply
-and extract fan speeds in percent. The app reads them on eAir only. It also documents coil 2
+and extract fan speeds in percent. An eWind answers them too (checked on a Pingvin XL), so the app
+reads them on both. It also documents coil 2
 (long away), which Home and Enhanced ventilation turn off on eAir as they do on EDA.
 
 A unit reports its own platform in holding register **599** (software version):
