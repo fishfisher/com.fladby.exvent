@@ -10,6 +10,17 @@
   "engines": {
     "node": ">=22.0.0"
   },
+  "overrides": {
+    "homey": {
+      "sharp": "0.35.6",
+      "external-editor@3.1.0": {
+        "tmp": "0.2.7"
+      },
+      "engine.io-client@6.6.6": {
+        "ws": "8.23.2"
+      }
+    }
+  },
   "devDependencies": {
     "@tsconfig/node22": "^22.0.5",
     "@types/homey": "npm:homey-apps-sdk-v3-types@^0.3.12",
